@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diário do Mandato — Painel dos Deputados Federais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-950:#10203A;
+    --ink-850:#182C4C;
+    --paper:#EFEAD8;
+    --paper-2:#F6F2E4;
+    --paper-line:#D5CDAE;
+    --verde:#1F7A4D;
+    --verde-deep:#154F33;
+    --vermelho:#B23B2E;
+    --vermelho-deep:#7E2A21;
+    --ambar:#C79A3D;
+    --brass:#A9832E;
+    --text-on-navy:#ECE6D4;
+    --text-on-navy-dim:#B9B195;
+    --text-on-paper:#1B1B16;
+    --text-on-paper-dim:#5B5642;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink-950);
+    color:var(--text-on-navy);
+    font-family:'IBM Plex Sans',sans-serif;
+    min-height:100vh;
+  }
+  ::selection{background:var(--brass);color:var(--ink-950);}
+  a{color:inherit;}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    max-width:1180px;
+    margin:0 auto;
+    padding:40px 28px 22px;
+    border-bottom:2px solid var(--brass);
+  }
+  .masthead-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .masthead-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin:0 0 10px;
+  }
+  .masthead h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(32px,5vw,54px);
+    line-height:1.02;
+    margin:0;
+    letter-spacing:-.01em;
+  }
+  .masthead h1 em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--ambar);
+  }
+  .masthead-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--text-on-navy-dim);
+    text-align:right;
+    line-height:1.6;
+  }
+  .masthead-sub{
+    margin:14px 0 0;
+    max-width:640px;
+    font-size:14.5px;
+    color:var(--text-on-navy-dim);
+    line-height:1.55;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    max-width:1180px;
+    margin:0 auto;
+    padding:22px 28px 0;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .toolbar input[type=text]{
+    flex:1 1 260px;
+  }
+  .toolbar input, .toolbar select{
+    background:var(--ink-850);
+    border:1px solid #33456A;
+    color:var(--text-on-navy);
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:14px;
+    padding:11px 13px;
+    border-radius:3px;
+  }
+  .toolbar input:focus, .toolbar select:focus{
+    outline:2px solid var(--ambar);
+    outline-offset:1px;
+  }
+  .toolbar select{cursor:pointer;}
+  .toolbar .count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--text-on-navy-dim);
+    white-space:nowrap;
+    margin-left:auto;
+  }
+
+  /* ---------- Status ---------- */
+  .status-line{
+    max-width:1180px;
+    margin:14px auto 0;
+    padding:0 28px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--ambar);
+    min-height:16px;
+  }
+
+  /* ---------- Grid ---------- */
+  .grid{
+    max-width:1180px;
+    margin:0 auto;
+    padding:20px 28px 70px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:14px;
+  }
+  .card{
+    background:var(--paper);
+    border-radius:3px;
+    padding:14px;
+    cursor:pointer;
+    border:1px solid var(--paper-line);
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    transition:transform .12s ease, box-shadow .12s ease;
+    text-align:left;
+  }
+  .card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(0,0,0,.28);
+  }
+  .card:focus-visible{outline:2px solid var(--ambar);outline-offset:2px;}
+  .card img{
+    width:56px;height:70px;
+    object-fit:cover;
+    border-radius:2px;
+    background:#ccc4a3;
+    flex-shrink:0;
+    border:1px solid var(--paper-line);
+  }
+  .card-body{color:var(--text-on-paper);min-width:0;}
+  .card-name{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:15.5px;
+    line-height:1.18;
+    margin:0 0 4px;
+    overflow-wrap:break-word;
+  }
+  .card-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--text-on-paper-dim);
+    display:block;
+  }
+  .card-uf{
+    display:inline-block;
+    margin-top:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.05em;
+    background:var(--ink-950);
+    color:var(--text-on-navy);
+    padding:2px 6px;
+    border-radius:2px;
+  }
+
+  .empty-msg{
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-on-navy-dim);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+  }
+
+  /* ---------- Drawer ---------- */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(8,14,26,.6);
+    opacity:0;pointer-events:none;
+    transition:opacity .18s ease;
+    z-index:40;
+  }
+  .overlay.open{opacity:1;pointer-events:auto;}
+
+  .drawer{
+    position:fixed;
+    top:0;right:0;
+    height:100%;
+    width:min(720px,100%);
+    background:var(--paper-2);
+    color:var(--text-on-paper);
+    transform:translateX(100%);
+    transition:transform .22s ease;
+    z-index:41;
+    overflow-y:auto;
+    box-shadow:-12px 0 30px rgba(0,0,0,.4);
+  }
+  .drawer.open{transform:translateX(0);}
+
+  .drawer-head{
+    background:var(--ink-950);
+    color:var(--text-on-navy);
+    padding:26px 26px 20px;
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+    position:sticky;top:0;
+    border-bottom:2px solid var(--brass);
+  }
+  .drawer-head img{
+    width:88px;height:110px;
+    object-fit:cover;
+    border-radius:2px;
+    border:1px solid var(--brass);
+  }
+  .drawer-close{
+    position:absolute;
+    top:16px;right:18px;
+    background:transparent;
+    border:1px solid var(--text-on-navy-dim);
+    color:var(--text-on-navy);
+    width:30px;height:30px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+  }
+  .drawer-head h2{
+    font-family:'Fraunces',serif;
+    font-size:24px;
+    font-weight:600;
+    margin:0 0 6px;
+    padding-right:40px;
+  }
+  .drawer-head .meta-row{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--text-on-navy-dim);
+    line-height:1.7;
+  }
+  .drawer-head .meta-row b{color:var(--ambar);font-weight:600;}
+
+  .tabs{
+    display:flex;
+    border-bottom:1px solid var(--paper-line);
+    position:sticky;top:0;
+    background:var(--paper-2);
+    z-index:2;
+  }
+  .tabs button{
+    flex:1;
+    background:transparent;
+    border:none;
+    padding:13px 8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--text-on-paper-dim);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+  }
+  .tabs button.active{
+    color:var(--text-on-paper);
+    border-bottom-color:var(--vermelho);
+    font-weight:600;
+  }
+  .tab-panel{padding:22px 26px 50px;display:none;}
+  .tab-panel.active{display:block;}
+
+  h3.section-title{
+    font-family:'Fraunces',serif;
+    font-size:17px;
+    font-weight:600;
+    margin:0 0 12px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--paper-line);
+  }
+
+  .fact-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 18px;
+    margin-bottom:22px;
+    font-size:13.5px;
+  }
+  .fact{
+    border-left:2px solid var(--paper-line);
+    padding-left:10px;
+  }
+  .fact-label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--text-on-paper-dim);
+    margin-bottom:2px;
+  }
+
+  .note{
+    font-size:12.5px;
+    color:var(--text-on-paper-dim);
+    background:var(--paper);
+    border:1px dashed var(--paper-line);
+    padding:10px 12px;
+    border-radius:2px;
+    margin:10px 0 20px;
+    line-height:1.55;
+  }
+
+  .subsidio-box{
+    background:var(--ink-950);
+    color:var(--text-on-navy);
+    border-radius:3px;
+    padding:16px 18px;
+    margin-bottom:18px;
+  }
+  .subsidio-box .val{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:26px;
+    font-weight:600;
+    color:var(--ambar);
+  }
+  .subsidio-box .lbl{
+    font-size:12px;
+    color:var(--text-on-navy-dim);
+  }
+
+  .ledger{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+  }
+  .ledger th{
+    text-align:left;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--text-on-paper-dim);
+    border-bottom:1px solid var(--paper-line);
+    padding:6px 6px;
+  }
+  .ledger td{
+    padding:8px 6px;
+    border-bottom:1px solid var(--paper-line);
+    vertical-align:top;
+  }
+  .ledger td.num{
+    font-family:'IBM Plex Mono',monospace;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .ledger-total{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin:14px 0 8px;
+    padding:10px 12px;
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+  }
+  .ledger-total .amt{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:18px;
+    font-weight:600;
+  }
+
+  .prop-item{
+    border-bottom:1px solid var(--paper-line);
+    padding:12px 0;
+  }
+  .prop-item .prop-id{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--verde-deep);
+    font-weight:600;
+  }
+  .prop-item .prop-ementa{
+    font-size:13px;
+    margin:5px 0 6px;
+    line-height:1.5;
+  }
+  .prop-item a{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    text-decoration:underline;
+    color:var(--text-on-paper-dim);
+  }
+
+  /* painel eletrônico */
+  .painel-item{
+    border:1px solid var(--paper-line);
+    border-radius:2px;
+    padding:12px 14px;
+    margin-bottom:10px;
+    background:var(--paper);
+  }
+  .painel-desc{
+    font-size:12.5px;
+    line-height:1.5;
+    margin:0 0 8px;
+  }
+  .painel-date{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--text-on-paper-dim);
+    display:block;
+    margin-bottom:8px;
+  }
+  .voto-pill{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.04em;
+    padding:5px 12px;
+    border-radius:2px;
+    color:#fff;
+  }
+  .voto-sim{background:var(--verde);}
+  .voto-nao{background:var(--vermelho);}
+  .voto-outro{background:var(--ambar);color:#332400;}
+  .voto-ausente{background:#8a8367;color:#fff;}
+  .voto-erro{background:#6b6b6b;color:#fff;}
+
+  /* painel eletrônico — melhorias */
+  .painel-summary{
+    background:var(--ink-950);
+    color:var(--text-on-navy);
+    border-radius:3px;
+    padding:14px 16px;
+    margin-bottom:14px;
+  }
+  .painel-summary-title{
+    font-family:'Fraunces',serif;
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:8px;
+    color:var(--ambar);
+  }
+  .painel-summary-chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:6px;
+  }
+  .painel-summary-sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-on-navy-dim);
+  }
+  .placar-chip{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    padding:3px 8px;
+    border-radius:2px;
+    color:#fff;
+  }
+  .placar-sim{background:var(--verde-deep);}
+  .placar-nao{background:var(--vermelho-deep);}
+  .placar-outro{background:var(--brass);color:#332400;}
+  .placar-ausente{background:#5a5440;}
+  .placar-erro{background:#444;}
+
+  .painel-placar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    margin:0 0 8px;
+  }
+  .painel-voto-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .painel-item-falha{opacity:.7;}
+
+  .painel-error{
+    border:1px dashed var(--vermelho);
+    border-radius:3px;
+    padding:16px;
+    background:var(--paper);
+    color:var(--text-on-paper);
+  }
+  .painel-error p{margin:0 0 6px;font-size:13.5px;}
+  .painel-error-detail{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-on-paper-dim);
+    word-break:break-word;
+  }
+  .painel-retry{
+    margin-top:8px;
+    background:var(--vermelho);
+    color:#fff;
+    border:0;
+    padding:8px 14px;
+    border-radius:2px;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-weight:600;
+    font-size:12px;
+    cursor:pointer;
+  }
+  .painel-retry:hover{background:var(--vermelho-deep);}
+
+  .loading-row{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--text-on-paper-dim);
+    padding:14px 0;
+  }
+  .skeleton{
+    background:linear-gradient(90deg,var(--paper) 25%,var(--paper-line) 37%,var(--paper) 63%);
+    background-size:400% 100%;
+    animation:sk 1.3s ease infinite;
+    border-radius:2px;
+  }
+  @keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+
+  footer{
+    max-width:1180px;
+    margin:0 auto;
+    padding:20px 28px 40px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-on-navy-dim);
+    line-height:1.7;
+    border-top:1px solid #26375A;
+  }
+  footer a{text-decoration:underline;}
+
+  @media (max-width:600px){
+    .fact-grid{grid-template-columns:1fr;}
+    .drawer{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-top">
+    <div>
+      <p class="masthead-eyebrow">Dados Abertos · Câmara dos Deputados</p>
+      <h1>Diário do <em>Mandato</em></h1>
+    </div>
+    <div class="masthead-meta" id="legislaturaInfo">57ª Legislatura<br>carregando…</div>
+  </div>
+  <p class="masthead-sub">Consulta pública sobre deputados federais em exercício: perfil, gastos da cota parlamentar (CEAP), projetos de lei de autoria e como votaram nas últimas sessões do Plenário. Dados obtidos ao vivo da API de Dados Abertos da Câmara.</p>
+</header>
+
+<div class="toolbar">
+  <input type="text" id="searchInput" placeholder="Buscar por nome…">
+  <select id="partidoFilter"><option value="">Todos os partidos</option></select>
+  <select id="ufFilter"><option value="">Todos os estados</option></select>
+  <select id="ordenarFilter">
+    <option value="nome">Ordenar: Nome (A–Z)</option>
+    <option value="partido">Ordenar: Partido</option>
+    <option value="uf">Ordenar: Estado</option>
+  </select>
+  <button id="reloadBtn" type="button" style="background:var(--brass);border:0;color:var(--ink-950);padding:11px 13px;border-radius:3px;font-family:IBM Plex Sans,sans-serif;font-weight:600;cursor:pointer;">Recarregar</button><span class="count" id="countLabel"></span>
+</div>
+<p class="status-line" id="statusLine">Carregando lista de deputados…</p>
+
+<main class="grid" id="grid"></main>
+
+<footer>
+  Fonte dos dados: API de Dados Abertos da Câmara dos Deputados (dadosabertos.camara.leg.br/api/v2). Ferramenta independente, sem vínculo oficial com a Câmara.<br>
+  O subsídio mensal exibido é um valor de referência fixado pelo Decreto Legislativo 172/2022 (R$ 46.366,19 desde fev/2025) — não é fornecido pela API e não inclui verba de gabinete, auxílio-moradia ou diárias.<br>
+  "Tempo na política" é calculado a partir das legislaturas em que o parlamentar aparece registrado na Câmara (dados digitalizados a partir de 2003) — mandatos em outras casas (estadual, municipal) não estão incluídos.
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div id="drawerContent"></div>
+</aside>
+
+<script>
+const API = '/api/v2';
+const SUBSIDIO_MENSAL = 46366.19;
+const LEGISLATURA_ATUAL = 57;
+
+const state = {
+  deputados: [],
+  legislaturasCache: new Map(),   // idLegislatura -> Set(deputadoId)
+  legislaturasMeta: null,         // array of {id, dataInicio, dataFim}
+  votacoesCache: null,            // array of votação meta
+  votosCache: new Map(),          // idVotacao -> array de votos
+  detalhesCache: new Map(),         // idDeputado -> detalhe
+};
+
+const $ = (sel) => document.querySelector(sel);
+const grid = $('#grid');
+const statusLine = $('#statusLine');
+const searchInput = $('#searchInput');
+const partidoFilter = $('#partidoFilter');
+const ufFilter = $('#ufFilter');
+const ordenarFilter = $('#ordenarFilter');
+const countLabel = $('#countLabel');
+const reloadBtn = $('#reloadBtn');
+const overlay = $('#overlay');
+const drawer = $('#drawer');
+const drawerContent = $('#drawerContent');
+
+function fmtMoney(n){
+  return (n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+function fmtDate(d){
+  if(!d) return '—';
+  const dt = new Date(d+'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('pt-BR');
+}
+function escapeHtml(s){
+  return String(s==null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// -------- paginação genérica (segue rel=next do Link header) --------
+async function fetchAllPages(url, cap=2000){
+  let out = [];
+  let next = url;
+  let guard = 0;
+
+  while(next && out.length < cap && guard < 40){
+    guard++;
+
+    // A API/proxy pode devolver uma URL absoluta (camara.gov.br)
+    // ou relativa. Normalizamos para o nosso servidor local.
+    const parsed = new URL(next, window.location.origin);
+    let requestUrl = next;
+
+    if(parsed.hostname === 'dadosabertos.camara.leg.br'){
+      requestUrl = '/api/v2' + parsed.pathname.replace(/^\/api\/v2/, '') +
+        (parsed.search || '');
+    }
+
+    const res = await fetch(requestUrl, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store'
+    });
+
+    const text = await res.text();
+
+    if(!res.ok){
+      throw new Error(
+        `API retornou HTTP ${res.status}: ${text.slice(0,250)}`
+      );
+    }
+
+    let json;
+    try{
+      json = JSON.parse(text);
+    }catch(err){
+      console.error('Resposta inválida da API:', text.slice(0,1000));
+      throw new Error(
+        'A API retornou uma resposta que não pôde ser interpretada como JSON.'
+      );
+    }
+
+    if(!json || !Array.isArray(json.dados)){
+      console.error('Resposta inesperada da API:', json);
+      throw new Error('A resposta da API não contém o campo "dados".');
+    }
+
+    out = out.concat(json.dados);
+
+    const links = Array.isArray(json.links) ? json.links : [];
+    const nextLink = links.find(l => l && l.rel === 'next');
+
+    if(nextLink && nextLink.href){
+      next = nextLink.href;
+    }else{
+      next = null;
+    }
+  }
+
+  return out.slice(0, cap);
+}
+
+
+async function fetchJSON(url, options={}){
+  const parsed = new URL(url, window.location.origin);
+  let requestUrl = url;
+
+  if(parsed.hostname === 'dadosabertos.camara.leg.br'){
+    requestUrl = '/api/v2' + parsed.pathname.replace(/^\/api\/v2/, '') +
+      (parsed.search || '');
+  }
+
+  const res = await fetch(requestUrl, {
+    ...options,
+    headers: {
+      'Accept': 'application/json',
+      ...(options.headers || {})
+    },
+    cache: 'no-store'
+  });
+
+  const text = await res.text();
+
+  if(!res.ok){
+    throw new Error(`API retornou HTTP ${res.status}: ${text.slice(0,250)}`);
+  }
+
+  try{
+    return JSON.parse(text);
+  }catch(e){
+    console.error('JSON inválido:', text.slice(0,1000));
+    throw new Error('Resposta da API não é um JSON válido.');
+  }
+}
+
+// -------- carregar lista de deputados --------
+async function loadDeputados(){
+  statusLine.textContent = 'Carregando lista de deputados em exercício…';
+  reloadBtn.disabled = true;
+  reloadBtn.style.opacity = '.6';
+  const url = `${API}/deputados?idLegislatura=${LEGISLATURA_ATUAL}&ordem=ASC&ordenarPor=nome&itens=100`;
+  try{
+    const dados = await fetchAllPages(url, 700);
+    state.deputados = dados;
+    populateFilters(dados);
+    render();
+    statusLine.textContent = `${dados.length} deputados carregados.`;
+    reloadBtn.disabled = false;
+    reloadBtn.style.opacity = '1';
+    loadLegislaturaInfo();
+  }catch(err){
+    statusLine.textContent = 'Não foi possível carregar os dados agora. Não foi possível conectar à API da Câmara. Verifique se o servidor local foi iniciado.';
+    console.error(err);
+  }
+}
+
+async function loadLegislaturaInfo(){
+  try{
+    const json = await fetchJSON(`${API}/legislaturas/${LEGISLATURA_ATUAL}`);
+    const d = json.dados;
+    $('#legislaturaInfo').innerHTML = `${LEGISLATURA_ATUAL}ª Legislatura<br>${fmtDate(d.dataInicio)} – ${fmtDate(d.dataFim)}`;
+  }catch(e){/* silencioso */}
+}
+
+function populateFilters(dados){
+  const partidos = [...new Set(dados.map(d=>d.siglaPartido))].sort();
+  const ufs = [...new Set(dados.map(d=>d.siglaUf))].sort();
+  partidos.forEach(p=>{
+    const o = document.createElement('option'); o.value=p; o.textContent=p;
+    partidoFilter.appendChild(o);
+  });
+  ufs.forEach(u=>{
+    const o = document.createElement('option'); o.value=u; o.textContent=u;
+    ufFilter.appendChild(o);
+  });
+}
+
+function getFiltered(){
+  const q = searchInput.value.trim().toLowerCase();
+  const p = partidoFilter.value;
+  const uf = ufFilter.value;
+  let list = state.deputados.filter(d=>{
+    if(q && !d.nome.toLowerCase().includes(q)) return false;
+    if(p && d.siglaPartido !== p) return false;
+    if(uf && d.siglaUf !== uf) return false;
+    return true;
+  });
+  const ord = ordenarFilter.value;
+  if(ord==='partido') list.sort((a,b)=> a.siglaPartido.localeCompare(b.siglaPartido) || a.nome.localeCompare(b.nome));
+  else if(ord==='uf') list.sort((a,b)=> a.siglaUf.localeCompare(b.siglaUf) || a.nome.localeCompare(b.nome));
+  else list.sort((a,b)=> a.nome.localeCompare(b.nome));
+  return list;
+}
+
+function render(){
+  const list = getFiltered();
+  countLabel.textContent = `${list.length} de ${state.deputados.length}`;
+  grid.innerHTML = '';
+  if(list.length===0){
+    grid.innerHTML = '<p class="empty-msg">Nenhum deputado encontrado com esses filtros.</p>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  list.forEach(d=>{
+    const card = document.createElement('button');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${d.urlFoto}" alt="Foto de ${d.nome}" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div class="card-body">
+        <p class="card-name">${d.nome}</p>
+        <span class="card-tag">${d.siglaPartido}</span>
+        <span class="card-uf">${d.siglaUf}</span>
+      </div>`;
+    card.addEventListener('click', ()=> openDrawer(d.id));
+    frag.appendChild(card);
+  });
+  grid.appendChild(frag);
+}
+
+reloadBtn.addEventListener('click', ()=>{
+  state.deputados = [];
+  state.legislaturasCache.clear();
+  state.legislaturasMeta = null;
+  state.votacoesCache = null;
+  state.votosCache.clear();
+  state.detalhesCache.clear();
+  partidoFilter.innerHTML = '<option value="">Todos os partidos</option>';
+  ufFilter.innerHTML = '<option value="">Todos os estados</option>';
+  grid.innerHTML = '';
+  loadDeputados();
+});
+
+[searchInput,partidoFilter,ufFilter,ordenarFilter].forEach(el=>{
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+
+// -------- drawer / detalhe --------
+function closeDrawer(){
+  drawer.classList.remove('open');
+  overlay.classList.remove('open');
+}
+overlay.addEventListener('click', closeDrawer);
+
+async function openDrawer(id){
+  drawer.classList.add('open');
+  overlay.classList.add('open');
+  drawerContent.innerHTML = drawerSkeleton();
+
+  const d = state.deputados.find(x=>x.id===id);
+  let detail;
+  try{
+    if(state.detalhesCache.has(id)){
+      detail = state.detalhesCache.get(id);
+    }else{
+      const json = await fetchJSON(`${API}/deputados/${id}`);
+      detail = json.dados;
+      state.detalhesCache.set(id, detail);
+    }
+  }catch(e){
+    drawerContent.innerHTML = '<p class="loading-row">Não foi possível carregar os dados deste deputado.</p>';
+    return;
+  }
+
+  drawerContent.innerHTML = buildDrawer(d, detail);
+  wireTabs(id, detail);
+}
+
+function drawerSkeleton(){
+  return `<div class="drawer-head"><div class="skeleton" style="width:88px;height:110px;"></div>
+    <div style="flex:1"><div class="skeleton" style="height:22px;width:70%;margin-bottom:8px;"></div>
+    <div class="skeleton" style="height:14px;width:50%;"></div></div></div>
+    <div class="loading-row">Consultando a Câmara dos Deputados…</div>`;
+}
+
+function buildDrawer(basic, detail){
+  const us = detail.ultimoStatus || {};
+  const nascimento = detail.dataNascimento ? fmtDate(detail.dataNascimento) : '—';
+  const naturalidade = [detail.municipioNascimento, detail.ufNascimento].filter(Boolean).join(' / ') || '—';
+  return `
+    <button class="drawer-close" id="closeBtn" aria-label="Fechar">✕</button>
+    <div class="drawer-head">
+      <img src="${us.urlFoto||basic.urlFoto}" alt="Foto de ${basic.nome}">
+      <div>
+        <h2>${detail.nomeCivil || basic.nome}</h2>
+        <div class="meta-row">
+          <b>${us.siglaPartido}</b> — ${us.siglaUf}<br>
+          Situação: ${us.situacao || '—'} · ${us.condicaoEleitoral || ''}<br>
+          Gabinete: ${us.gabinete ? `Sala ${us.gabinete.sala||'—'}, Anexo ${us.gabinete.predio||'—'} · tel. ${us.gabinete.telefone||'—'}` : '—'}
+        </div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button data-tab="perfil" class="active">Perfil</button>
+      <button data-tab="gastos">Gastos (CEAP)</button>
+      <button data-tab="proposicoes">Projetos de lei</button>
+      <button data-tab="votos">Painel de votos</button>
+    </nav>
+
+    <section class="tab-panel active" data-panel="perfil">
+      <h3 class="section-title">Dados pessoais</h3>
+      <div class="fact-grid">
+        <div class="fact"><span class="fact-label">Nascimento</span>${nascimento}</div>
+        <div class="fact"><span class="fact-label">Naturalidade</span>${naturalidade}</div>
+        <div class="fact"><span class="fact-label">Escolaridade</span>${detail.escolaridade||'—'}</div>
+        <div class="fact"><span class="fact-label">E-mail</span>${us.email||'—'}</div>
+      </div>
+      <h3 class="section-title">Tempo na política</h3>
+      <div id="tempoPolitica" class="loading-row">Verificando legislaturas em que o parlamentar esteve presente…</div>
+      <div class="note">Estimativa calculada a partir da presença do parlamentar nas listas oficiais de deputados de cada legislatura desde 2003 (dados digitalizados da Câmara). Mandatos anteriores a 2003, ou em outras casas legislativas (estadual/municipal/Senado), não entram nesta conta.</div>
+      <div class="subsidio-box">
+        <div class="lbl">Subsídio mensal (valor fixo, igual para todos os deputados)</div>
+        <div class="val">${fmtMoney(SUBSIDIO_MENSAL)}</div>
+        <div class="lbl">Decreto Legislativo 172/2022 — vigente desde fev/2025. Não inclui verba de gabinete, auxílio-moradia ou diárias.</div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="gastos">
+      <h3 class="section-title">Cota para Exercício da Atividade Parlamentar (CEAP) — ${new Date().getFullYear()}</h3>
+      <div id="gastosContent" class="loading-row">Carregando despesas registradas na cota parlamentar…</div>
+    </section>
+
+    <section class="tab-panel" data-panel="proposicoes">
+      <h3 class="section-title">Proposições de autoria</h3>
+      <div id="propContent" class="loading-row">Buscando projetos de lei, requerimentos e demais proposições de autoria deste deputado…</div>
+    </section>
+
+    <section class="tab-panel" data-panel="votos">
+      <h3 class="section-title">Painel eletrônico — últimas votações do Plenário</h3>
+      <div id="votosContent" class="loading-row">Consultando o placar das últimas sessões…</div>
+    </section>
+  `;
+}
+
+function wireTabs(id, detail){
+  $('#closeBtn').addEventListener('click', closeDrawer);
+  const tabBtns = drawerContent.querySelectorAll('.tabs button');
+  const panels = drawerContent.querySelectorAll('.tab-panel');
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tabBtns.forEach(b=>b.classList.remove('active'));
+      panels.forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      drawerContent.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`).classList.add('active');
+    });
+  });
+
+  loadTempoPolitica(id);
+  loadGastos(id);
+  loadProposicoes(id);
+  loadVotos(id);
+}
+
+// -------- tempo na política --------
+async function ensureLegislaturasMeta(){
+  if(state.legislaturasMeta) return state.legislaturasMeta;
+  const json = await fetchJSON(`${API}/legislaturas?itens=15&ordem=DESC&ordenarPor=id`);
+  state.legislaturasMeta = json.dados; // [{id,dataInicio,dataFim}]
+  return state.legislaturasMeta;
+}
+async function ensureLegislaturaMembros(idLeg){
+  if(state.legislaturasCache.has(idLeg)) return state.legislaturasCache.get(idLeg);
+  const dados = await fetchAllPages(`${API}/deputados?idLegislatura=${idLeg}&itens=100`, 700);
+  const set = new Set(dados.map(d=>d.id));
+  state.legislaturasCache.set(idLeg, set);
+  return set;
+}
+
+async function loadTempoPolitica(id){
+  const el = $('#tempoPolitica');
+  try{
+    const metas = await ensureLegislaturasMeta();
+    const alvo = metas.filter(m=>m.id<=LEGISLATURA_ATUAL).slice(0,8); // últimas até 8 legislaturas (~30 anos)
+    let totalDias = 0;
+    let legislaturasPresentes = [];
+    for(const m of alvo){
+      const membros = await ensureLegislaturaMembros(m.id);
+      if(membros.has(id)){
+        legislaturasPresentes.push(m.id);
+        const ini = new Date(m.dataInicio+'T00:00:00');
+        const fim = new Date(m.dataFim+'T00:00:00');
+        totalDias += Math.max(0,(fim-ini)/86400000);
+      }
+    }
+    const anos = (totalDias/365.25).toFixed(1);
+    if(legislaturasPresentes.length===0){
+      el.innerHTML = `Nenhum registro encontrado nas últimas legislaturas verificadas — pode se tratar do primeiro mandato.`;
+    } else {
+      el.innerHTML = `<div class="fact-grid" style="margin-bottom:0;">
+        <div class="fact"><span class="fact-label">Legislaturas na Câmara</span>${legislaturasPresentes.length} (nº ${legislaturasPresentes.join(', ')})</div>
+        <div class="fact"><span class="fact-label">Tempo estimado de mandato</span>≈ ${anos} anos</div>
+      </div>`;
+    }
+  }catch(e){
+    el.textContent = 'Não foi possível calcular o tempo de mandato agora.';
+    console.error(e);
+  }
+}
+
+// -------- gastos CEAP --------
+async function loadGastos(id){
+  const el = $('#gastosContent');
+  const ano = new Date().getFullYear();
+  try{
+    const dados = await fetchAllPages(`${API}/deputados/${id}/despesas?ano=${ano}&itens=100&ordem=DESC&ordenarPor=dataDocumento`, 400);
+    if(dados.length===0){
+      el.innerHTML = '<p class="loading-row">Nenhuma despesa registrada na cota parlamentar em '+ano+' até o momento.</p>';
+      return;
+    }
+    const total = dados.reduce((s,x)=> s + (x.valorLiquido||x.valorDocumento||0), 0);
+    const porTipo = {};
+    dados.forEach(x=>{
+      const t = x.tipoDespesa || 'Outros';
+      porTipo[t] = (porTipo[t]||0) + (x.valorLiquido||x.valorDocumento||0);
+    });
+    const tiposOrdenados = Object.entries(porTipo).sort((a,b)=>b[1]-a[1]);
+    const rows = dados.slice(0,40).map(x=>`
+      <tr>
+        <td>${fmtDate(x.dataDocumento)}</td>
+        <td>${x.tipoDespesa||'—'}</td>
+        <td>${x.nomeFornecedor||'—'}</td>
+        <td class="num">${fmtMoney(x.valorLiquido||x.valorDocumento||0)}</td>
+      </tr>`).join('');
+    el.innerHTML = `
+      <div class="ledger-total">
+        <span>Total gasto (cota parlamentar) em ${ano}</span>
+        <span class="amt">${fmtMoney(total)}</span>
+      </div>
+      <div class="note">${tiposOrdenados.slice(0,5).map(([t,v])=>`${t}: ${fmtMoney(v)}`).join(' · ')}</div>
+      <table class="ledger">
+        <thead><tr><th>Data</th><th>Tipo</th><th>Fornecedor</th><th>Valor</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${dados.length>40?`<div class="note">Mostrando os 40 lançamentos mais recentes de ${dados.length} registrados em ${ano}.</div>`:''}
+    `;
+  }catch(e){
+    el.textContent = 'Não foi possível carregar as despesas agora.';
+    console.error(e);
+  }
+}
+
+// -------- proposições de autoria --------
+async function loadProposicoes(id){
+  const el = $('#propContent');
+  try{
+    const dados = await fetchAllPages(`${API}/proposicoes?idDeputadoAutor=${id}&itens=50&ordem=DESC&ordenarPor=id`, 200);
+    if(dados.length===0){
+      el.innerHTML = '<p class="loading-row">Nenhuma proposição de autoria encontrada para este deputado na base atual.</p>';
+      return;
+    }
+    el.innerHTML = dados.map(p=>`
+      <div class="prop-item">
+        <span class="prop-id">${p.siglaTipo} ${p.numero}/${p.ano}</span>
+        <p class="prop-ementa">${p.ementa || 'Sem ementa cadastrada.'}</p>
+        <a href="https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=${p.id}" target="_blank" rel="noopener">Ver tramitação completa →</a>
+      </div>
+    `).join('') + `<div class="note">Total de ${dados.length} proposições de autoria (inclui coautorias). Pode haver mais registros além dos exibidos aqui.</div>`;
+  }catch(e){
+    el.textContent = 'Não foi possível carregar as proposições agora.';
+    console.error(e);
+  }
+}
+
+// -------- painel de votos --------
+async function ensureVotacoesRecentes(){
+  if(state.votacoesCache) return state.votacoesCache;
+  const fim = new Date();
+  const ini = new Date(); ini.setDate(ini.getDate()-120);
+  const iso = d => d.toISOString().slice(0,10);
+  const dados = await fetchAllPages(
+    `${API}/votacoes?dataInicio=${iso(ini)}&dataFim=${iso(fim)}&siglaOrgao=PLEN&itens=30&ordem=DESC&ordenarPor=dataHoraRegistro`, 30);
+  state.votacoesCache = dados;
+  return dados;
+}
+async function ensureVotosDaVotacao(idVotacao){
+  if(state.votosCache.has(idVotacao)) return state.votosCache.get(idVotacao);
+  // Não engole erros: propaga para o chamador distinguir "falha ao carregar"
+  // de "votação sem votos registrados". Em caso de erro, NÃO popula o cache
+  // para que um retry posterior possa tentar de novo.
+  const dados = await fetchAllPages(`${API}/votacoes/${idVotacao}/votos?itens=600`, 700);
+  state.votosCache.set(idVotacao, dados);
+  return dados;
+}
+
+function votoClass(tipo){
+  if(!tipo) return 'voto-ausente';
+  const t = tipo.toLowerCase();
+  if(t.includes('sim')) return 'voto-sim';
+  if(t.includes('não') || t.includes('nao')) return 'voto-nao';
+  if(t.includes('obstru') || t.includes('absten')) return 'voto-outro';
+  return 'voto-ausente';
+}
+
+function contarPlacar(votos){
+  const placar = { sim:0, nao:0, abstem:0, outro:0 };
+  for(const x of votos){
+    const t = String(x.tipoVoto||'').toLowerCase();
+    if(t.includes('sim')) placar.sim++;
+    else if(t.includes('não')||t.includes('nao')) placar.nao++;
+    else if(t.includes('absten')) placar.abstem++;
+    else placar.outro++;
+  }
+  return placar;
+}
+
+async function loadVotos(id){
+  const el = $('#votosContent');
+
+  // Fase 1: carregar a lista de votações recentes do Plenário.
+  let votacoes;
+  try{
+    votacoes = await ensureVotacoesRecentes();
+  }catch(e){
+    console.error(e);
+    el.innerHTML = `
+      <div class="painel-error">
+        <p>Não foi possível carregar o painel de votos agora.</p>
+        <p class="painel-error-detail">${escapeHtml(e.message||e)}</p>
+        <button class="painel-retry" type="button" data-retry="votos-meta">Tentar novamente</button>
+      </div>`;
+    el.querySelector('[data-retry="votos-meta"]').addEventListener('click', ()=> loadVotos(id));
+    return;
+  }
+
+  if(votacoes.length===0){
+    el.innerHTML = '<p class="loading-row">Nenhuma votação nominal do Plenário encontrada nos últimos 120 dias.</p>';
+    return;
+  }
+
+  const amostra = votacoes.slice(0,12);
+
+  // Fase 2: mostrar esqueletos imediatamente para o usuário não ficar olhando
+  // uma tela parada enquanto buscamos o placar de cada votação.
+  el.innerHTML =
+    `<div class="painel-summary">
+      <div class="skeleton" style="height:16px;width:55%;margin-bottom:8px;"></div>
+      <div class="skeleton" style="height:12px;width:35%;"></div>
+    </div>` +
+    amostra.map(()=>`
+      <div class="painel-item">
+        <div class="skeleton" style="height:10px;width:30%;margin-bottom:8px;"></div>
+        <div class="skeleton" style="height:13px;width:100%;margin-bottom:6px;"></div>
+        <div class="skeleton" style="height:13px;width:65%;margin-bottom:10px;"></div>
+        <div class="skeleton" style="height:20px;width:90px;"></div>
+      </div>`).join('');
+
+  // Fase 3: buscar o placar de cada votação em paralelo. Em vez de N chamadas
+  // seriais (lentas), disparamos todas de uma vez — o proxy é multithread.
+  const resultados = await Promise.all(
+    amostra.map(v =>
+      ensureVotosDaVotacao(v.id)
+        .then(votos => ({ votacao:v, votos, ok:true }))
+        .catch(err => ({ votacao:v, votos:null, ok:false, error:err }))
+    )
+  );
+
+  // Fase 4: renderizar votação por votação.
+  let sim=0, nao=0, abstem=0, ausente=0, falhou=0;
+  const blocos = [];
+
+  for(const r of resultados){
+    const v = r.votacao;
+    const dataTxt = fmtDate((v.data||'').slice(0,10));
+    const descTxt = escapeHtml(v.descricao || v.proposicaoObjeto || 'Votação sem descrição registrada');
+    const orgaoTxt = escapeHtml(v.siglaOrgao || 'Plenário');
+
+    if(!r.ok){
+      falhou++;
+      blocos.push(`
+        <div class="painel-item painel-item-falha">
+          <span class="painel-date">${dataTxt} · ${orgaoTxt}</span>
+          <p class="painel-desc">${descTxt}</p>
+          <span class="voto-pill voto-erro">Votação indisponível</span>
+        </div>`);
+      continue;
+    }
+
+    const meu = r.votos.find(x=> x.deputado_ && x.deputado_.id===id);
+    const tipoVoto = meu ? (meu.tipoVoto || 'Não votou / ausente') : 'Não votou / ausente';
+    const cls = votoClass(meu && meu.tipoVoto);
+    if(cls==='voto-sim') sim++;
+    else if(cls==='voto-nao') nao++;
+    else if(cls==='voto-outro') abstem++;
+    else ausente++;
+
+    const p = contarPlacar(r.votos);
+
+    blocos.push(`
+      <div class="painel-item">
+        <span class="painel-date">${dataTxt} · ${orgaoTxt}</span>
+        <p class="painel-desc">${descTxt}</p>
+        <div class="painel-placar" title="Placar geral da votação">
+          <span class="placar-chip placar-sim">Sim ${p.sim}</span>
+          <span class="placar-chip placar-nao">Não ${p.nao}</span>
+          <span class="placar-chip placar-outro">Abst. ${p.abstem}</span>
+        </div>
+        <div class="painel-voto-row">
+          <span class="voto-pill ${cls}">${escapeHtml(tipoVoto)}</span>
+        </div>
+      </div>`);
+  }
+
+  const total = resultados.length;
+  const disponiveis = total - falhou;
+  const participou = sim + nao + abstem;
+
+  const summary = `
+    <div class="painel-summary">
+      <div class="painel-summary-title">Resumo das ${total} últimas votações</div>
+      <div class="painel-summary-chips">
+        <span class="placar-chip placar-sim">Sim: ${sim}</span>
+        <span class="placar-chip placar-nao">Não: ${nao}</span>
+        <span class="placar-chip placar-outro">Abstenção: ${abstem}</span>
+        <span class="placar-chip placar-ausente">Não votou: ${ausente}</span>
+        ${falhou ? `<span class="placar-chip placar-erro">Indisponível: ${falhou}</span>` : ''}
+      </div>
+      <div class="painel-summary-sub">Participou de ${participou} de ${disponiveis} votações com placar disponível.</div>
+    </div>`;
+
+  el.innerHTML = summary + blocos.join('') +
+    `<div class="note">Placar das ${total} votações nominais mais recentes do Plenário nos últimos 120 dias. Votações de comissões e votações simbólicas (sem registro individual) não entram nesta lista. "Votação indisponível" indica falha ao consultar o placar — tente novamente.</div>`;
+}
+
+loadDeputados();
+</script>
+</body>
+</html>
